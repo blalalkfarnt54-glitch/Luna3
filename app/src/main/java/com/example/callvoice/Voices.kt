@@ -7,6 +7,8 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.audiofx.LoudnessEnhancer
+import android.os.Handler
+import android.os.Looper
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -47,7 +49,8 @@ object Voices {
         }
     }
 
-    fun play(c: Context, f: File) {
+    // times: عدد مرات التكرار، وshouldContinue: يوقف التكرار إذا رد على المكالمة أو انتهت
+    fun play(c: Context, f: File, times: Int = 1, shouldContinue: () -> Boolean = { true }) {
         if (!f.exists()) return
         try {
             val am = c.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -76,7 +79,18 @@ object Voices {
             }
             mp.setAudioAttributes(attrs)
             mp.setDataSource(f.path)
-            mp.setOnCompletionListener { finish() }
+            var left = times
+            val handler = Handler(Looper.getMainLooper())
+            mp.setOnCompletionListener {
+                left--
+                if (left > 0 && shouldContinue()) {
+                    handler.postDelayed({
+                        if (shouldContinue()) {
+                            try { mp.seekTo(0); mp.start() } catch (e: Exception) { finish() }
+                        } else finish()
+                    }, 2000)
+                } else finish()
+            }
             mp.setOnErrorListener { _, _, _ -> finish(); true }
             mp.prepare()
             // تضخيم إضافي للصوت
