@@ -35,7 +35,12 @@ class Receiver : BroadcastReceiver() {
     private fun announce(c: Context, type: String, number: String) {
         val d = Voices.dir(c)
         val f = File(d, "${type}_${Voices.key(number)}.mp3")
-        val file = if (f.exists()) f else File(d, "generic_$type.mp3")
+        val custom = File(d, "custom_call.m4a")
+        val file = when {
+            f.exists() -> f
+            type == "call" && custom.exists() -> custom
+            else -> File(d, "generic_$type.mp3")
+        }
         if (type == "call") Voices.play(c, file, 3) { ringing } else Voices.play(c, file)
     }
 
