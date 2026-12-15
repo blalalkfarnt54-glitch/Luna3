@@ -31,7 +31,7 @@ class Receiver : BroadcastReceiver() {
     private fun announce(c: Context, type: String, number: String) {
         val d = Voices.dir(c)
         val f = File(d, "${type}_${Voices.key(number)}.mp3")
-        Voices.play(if (f.exists()) f else File(d, "generic_$type.mp3"))
+        Voices.play(c, if (f.exists()) f else File(d, "generic_$type.mp3"))
     }
 
     companion object {
